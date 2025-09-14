@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid Pinboard - Desktop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="desktop-menu-bar">
+        <div class="menu-group-left">
+            <div class="menu-item">
+                <span>File</span>
+                <div class="dropdown-menu hidden">
+                    <ul>
+                        <li id="menu-new-note">New Note</li>
+                        <li id="menu-export-txt">Export to TXT</li>
+                        <li id="menu-export-json">Export Notes (JSON)</li>
+                        <li id="menu-import-json">Import Notes (JSON)</li>
+                        <li class="separator"></li>
+                        <li id="menu-exit">Exit</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="menu-item">
+                <span>Edit</span>
+                <div class="dropdown-menu hidden">
+                    <ul>
+                        <li id="menu-cut">Cut</li>
+                        <li id="menu-copy">Copy</li>
+                        <li id="menu-paste">Paste</li>
+                        <li class="separator"></li>
+                        <li id="menu-clear-all">Clear All Notes</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="menu-item">
+                <span>View</span>
+                <div class="dropdown-menu hidden">
+                    <ul>
+                        <li class="has-submenu">
+                            <span>Themes</span>
+                            <div class="dropdown-menu submenu">
+                                <ul>
+                                    <li id="theme-default">Default</li>
+                                    <li id="theme-light">Light</li> <!-- New -->
+                                    <li id="theme-dark">Dark</li>
+                                    <li id="theme-high-contrast">High Contrast</li> <!-- New -->
+                                    <li id="theme-terminal">Terminal</li>
+                                    <li id="theme-windows">Windows</li>
+                                    <li id="theme-sepia">Sepia</li>
+                                    <li id="theme-monokai">Monokai</li>
+                                    <li id="theme-aero">Aero</li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li id="menu-toggle-grid">Toggle Grid</li>
+                        <li class="separator"></li>
+                        <li id="menu-zoom-in">Zoom In</li>
+                        <li id="menu-zoom-out">Zoom Out</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="menu-item">
+                <span>Special</span>
+                <div class="dropdown-menu hidden">
+                    <ul>
+                        <li id="menu-settings">Settings...</li>
+                        <li id="menu-about">About</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="pinboard-container">
+        <div class="icon-container">
+            <div id="icon-settings" class="desktop-icon">
+                <div class="icon-image"></div>
+                <span class="icon-label">Settings</span>
+            </div>
+            <div id="icon-reset" class="desktop-icon">
+                <div class="icon-image"></div>
+                <span class="icon-label">Reset</span>
+            </div>
+        </div>
+    </div>
+    <div id="selection-rectangle"></div>
+
+    <!-- Reset Confirmation Dialog -->
+    <div id="confirm-dialog-overlay" class="hidden">
+        <div id="confirm-dialog" class="window">
+            <p class="confirm-message">Do you want to delete all notes?</p>
+            <div class="confirm-buttons">
+                <button id="confirm-ok-btn">OK</button>
+                <button id="confirm-cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Dialog -->
+    <div id="settings-dialog-overlay" class="hidden">
+        <div id="settings-dialog" class="window">
+            <div class="settings-header"><span>Settings</span></div>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label for="grid-size-input">Grid Size</label>
+                    <input type="range" id="grid-size-input" min="10" max="40" step="2">
+                    <span id="grid-size-value"></span>
+                </div>
+                <div class="setting-item">
+                    <label for="checker-size-input">Checker Size</label>
+                    <input type="range" id="checker-size-input" min="2" max="20" step="2">
+                    <span id="checker-size-value"></span>
+                </div>
+                <div class="setting-item">
+                    <label for="font-size-input">Font Size</label>
+                    <input type="range" id="font-size-input" min="14" max="24" step="1">
+                    <span id="font-size-value"></span>
+                </div>
+                <div class="setting-item">
+                    <label for="darkMode">Dark Mode</label>
+                    <input type="checkbox" id="darkMode">
+                </div>
+                
+                
+            </div>
+            <div class="settings-buttons">
+                <button id="settings-close-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="window hidden">
+        <ul>
+            <li id="context-menu-new-note">New Note</li>
+            <li class="separator"></li>
+            
+        </ul>
+    </div>
+
+    <!-- About Dialog -->
+    <div id="about-dialog-overlay" class="hidden">
+        <div id="about-dialog" class="window">
+            <div class="about-header"><span>About Grid Pinboard</span></div>
+            <div class="about-content">
+                <p>Grid Pinboard - Desktop v1.0</p>
+                <p>A simple note-taking app.</p>
+                <p>Created with Gemini.</p>
+            </div>
+            <div class="about-buttons">
+                <button id="about-close-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <div id="shutdown-overlay" class="hidden">
+        <h1>Goodbye</h1>
+    </div>
+</body>
+</html>

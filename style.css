@@ -1,0 +1,1140 @@
+:root {
+    --note-background: #ffffff;
+    --text-color: #000000;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #000000 2px, #000000 3px);
+    --font-family: 'VT323', monospace;
+    --checkerboard-size: 4px;
+    --font-size: 18px;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    -webkit-font-smoothing: none;
+    font-smoothing: none;
+}
+
+body {
+    background-color: #fff;
+    background-image: 
+        linear-gradient(45deg, #000000 25%, transparent 25%),
+        linear-gradient(-45deg, #000000 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #000000 75%),
+        linear-gradient(-45deg, transparent 75%, #000000 75%);
+    background-size: var(--checkerboard-size) var(--checkerboard-size);
+    background-position: 0 0, 0 calc(var(--checkerboard-size) / 2), calc(var(--checkerboard-size) / 2) calc(var(--checkerboard-size) * -0.5), calc(var(--checkerboard-size) * -0.5) 0px;
+}
+
+#desktop-menu-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 23px;
+    background-color: var(--note-background);
+    border-bottom: 2px solid var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 10px;
+    z-index: 3000;
+    color: var(--text-color);
+}
+
+.menu-group-left {
+    display: flex;
+}
+
+
+
+#pinboard-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    padding-top: 25px;
+    box-sizing: border-box;
+}
+
+/* Desktop Icons */
+.desktop-icon {
+    position: absolute;
+    width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Left-align content */
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.icon-container {
+    position: absolute;
+    top: 20px;
+    right: 80px;
+    display: flex;
+    flex-direction: column;
+}
+
+#icon-settings {
+    top: 20px;
+    left: 20px;
+}
+
+#icon-reset {
+    top: 120px;
+    left: 20px;
+}
+
+.icon-image {
+    width: 48px;
+    height: 48px;
+    background-color: var(--note-background);
+    border: 2px solid var(--text-color);
+    margin-bottom: 4px;
+    align-self: flex-start; /* Left-align the image itself */
+    background-size: 90%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#icon-settings .icon-image {
+    background-image: url('setting.png');
+}
+
+#icon-reset .icon-image {
+    background-image: url('reset.png');
+}
+
+.desktop-icon{
+    width: 80px;
+}
+
+.desktop-icon:active .icon-image {
+    background-color: #000;
+}
+
+.icon-label {
+    background-color: white; /* Label is transparent */
+    color: var(--text-color);
+    font-size: 16px;
+    text-align: center; /* Left-align text */
+    width: 80px;
+    position: relative;
+    right: 13px;
+}
+
+.desktop-icon:active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+/* Note Styles */
+.note {
+    position: absolute;
+    background-color: var(--note-background);
+    border: 4px double var(--text-color);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+    padding: 1px;
+}
+
+.note::after { content: ''; position: absolute; top: 6px; left: 6px; width: 100%; height: 100%; background-color: #000; z-index: -1; }
+.note.is-dragging, .note.is-resizing { z-index: 1000; }
+.note-header { height: 21px; background-image: var(--title-bar-lines); cursor: move; display: flex; align-items: center; padding: 0 4px; border-bottom: 2px solid var(--text-color); }
+.note-close-box { width: 13px; height: 13px; border: 2px solid var(--text-color); background-color: var(--note-background); cursor: pointer; flex-shrink: 0; margin-right: 4px; }
+.note-close-box:hover { background-color: var(--text-color); }
+.note-title { flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: clip; color: var(--text-color); }
+.note-title span { background-color: var(--note-background); padding: 0 4px; }
+.note-content { flex-grow: 1; padding: 8px; outline: none; overflow: auto; -webkit-user-select: text; user-select: text; cursor: text; color: var(--text-color); line-height: 1.3; }
+.note-resize-handle { position: absolute; width: 16px; height: 16px; right: -3px; bottom: -3px; cursor: se-resize; background-color: var(--note-background); border: 2px solid var(--text-color); background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAACBJREFUCFtjZGBgEAgYGBgYGBj+////fAYGBgYmBigAAD1gA/f67a2oAAAAAElFTkSuQmCC'); background-position: center; background-repeat: no-repeat; }
+
+#selection-rectangle { position: absolute; background-color: transparent; border: 2px dotted var(--text-color); z-index: 2000; display: none; }
+
+/* Confirmation Dialog */
+.hidden { display: none !important; }
+.window { background: var(--note-background); border: 4px double var(--text-color); padding: 1px; position: absolute; z-index: 4000; }
+
+
+#confirm-dialog-overlay { position: fixed; top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.3);
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#confirm-dialog { width: 320px; }
+#confirm-dialog .confirm-message { padding: 20px; margin: 0; border-bottom: 2px solid var(--text-color); text-align: center; }
+#confirm-dialog .confirm-buttons { display: flex; justify-content: flex-end; padding: 8px; }
+#confirm-dialog button { font-family: var(--font-family); font-size: 16px; border: 2px solid var(--text-color); background: var(--note-background); padding: 4px 12px; margin-left: 10px; cursor: pointer; }
+#confirm-dialog button:hover { background: var(--text-color); color: var(--note-background); }
+
+/* Settings Dialog */
+#settings-dialog-overlay { position: fixed; top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.3);
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#settings-dialog { width: 400px; }
+#settings-dialog .settings-header span { background-color: var(--note-background); padding: 0 4px; }
+#settings-dialog .settings-header { font-weight: bold; padding: 8px; border-bottom: 2px solid var(--text-color); background-image: var(--title-bar-lines); cursor: move; display: flex; justify-content: space-between; align-items: center;}
+#settings-dialog .settings-header button { background: none; border: none; font-family: var(--font-family); font-size: 16px; cursor: pointer; padding: 0 4px; }
+#settings-dialog .settings-header button:hover { background: var(--text-color); color: var(--note-background); }
+#settings-dialog .settings-content { padding: 20px; }
+#settings-dialog .setting-item { margin-bottom: 15px; }
+#settings-dialog label { display: block; margin-bottom: 5px; }
+#settings-dialog input[type="range"] { width: 100%; -webkit-appearance: none; background: var(--text-color); height: 4px; outline: none; }
+#settings-dialog input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--note-background); border: 2px solid var(--text-color); cursor: pointer; }
+#settings-dialog input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: var(--note-background); border: 2px solid var(--text-color); cursor: pointer; }
+#settings-dialog .settings-buttons { display: flex; justify-content: flex-end; padding: 8px; border-top: 2px solid var(--text-color); }
+#settings-dialog .settings-buttons button { font-family: var(--font-family); font-size: 16px; border: 2px solid var(--text-color); background: var(--note-background); padding: 4px 12px; margin-left: 10px; cursor: pointer; }
+#settings-dialog .settings-buttons button:hover { background: var(--text-color); color: var(--note-background); }
+
+/* Hide scrollbars */
+::-webkit-scrollbar { display: none; }
+
+/* Context Menu */
+#context-menu {
+    position: absolute;
+    z-index: 3500;
+    width: 150px;
+    padding: 0;
+}
+
+#context-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 5px 0;
+}
+
+#context-menu li {
+    padding: 4px 15px;
+    cursor: pointer;
+}
+
+#context-menu li:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+/* Desktop Menu Bar Dropdowns */
+.menu-item {
+    position: relative;
+    -webkit-user-select: none;
+    user-select: none;
+    padding: 0 12px;
+    cursor: pointer;
+}
+
+.menu-item > span {
+    padding: 2px 6px;
+}
+
+.menu-item.active > span,
+.menu-item:hover > span {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 105%;
+    left: 0;
+    z-index: 3100;
+    width: 200px;
+    background: var(--note-background);
+    border: 4px double var(--text-color);
+    padding: 0;
+}
+
+.dropdown-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 5px 0;
+}
+
+.dropdown-menu li {
+    padding: 4px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--text-color);
+}
+
+.dropdown-menu li:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+.dropdown-menu li.disabled {
+    color: #888;
+}
+
+.dropdown-menu li.disabled:hover {
+    background-color: transparent;
+    color: #888;
+}
+
+.dropdown-menu li.separator {
+    height: 2px;
+    background-color: var(--text-color);
+    margin: 5px 0;
+    padding: 0;
+    cursor: default;
+}
+
+.dropdown-menu li.separator:hover {
+    background-color: var(--text-color);
+}
+
+/* Dark Theme */
+body.dark-theme {
+    --note-background: #2d2d2d;
+    --text-color: #e0e0e0;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #e0e0e0 2px, #e0e0e0 3px);
+}
+
+body.dark-theme {
+    background-color: #1e1e1e;
+    background-image: 
+        linear-gradient(45deg, #444 25%, transparent 25%),
+        linear-gradient(-45deg, #444 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #444 75%),
+        linear-gradient(-45deg, transparent 75%, #444 75%);
+}
+
+body.dark-theme .note::after {
+    background-color: #e0e0e0;
+}
+
+body.dark-theme .icon-image {
+    background-color: var(--text-color); /* Make icon background light */
+    border: 2px solid var(--note-background); /* Make icon border dark */
+}
+
+body.dark-theme .desktop-icon:active .icon-image,
+body.dark-theme .desktop-icon.active .icon-image {
+    background-color: var(--note-background); /* Dark background when active */
+    border: 2px solid var(--text-color); /* Light border when active */
+}
+
+body.dark-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.dark-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.dark-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.dark-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.dark-theme .window,
+body.dark-theme .window p,
+body.dark-theme .window label {
+    color: var(--text-color); /* Ensure window text is light */
+}
+
+body.dark-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.dark-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.dark-theme .dropdown-menu li.disabled {
+    color: #666;
+}
+
+body.dark-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Grid Toggle */
+body.grid-hidden {
+    background-image: none !important;
+}
+
+/* High Contrast Theme */
+body.high-contrast-theme {
+    --note-background: #ffffff;
+    --text-color: #000000;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #000000 2px, #000000 3px);
+}
+
+body.high-contrast-theme {
+    background-color: #ffffff;
+    background-image: none; /* No checkerboard for high contrast */
+}
+
+body.high-contrast-theme .note::after {
+    background-color: #000000;
+}
+
+body.high-contrast-theme .desktop-icon:active .icon-image,
+body.high-contrast-theme .desktop-icon.active .icon-image {
+    background-color: #000000;
+}
+
+body.high-contrast-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.high-contrast-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.high-contrast-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .window,
+body.high-contrast-theme .window p,
+body.high-contrast-theme .window label {
+    color: var(--text-color);
+}
+
+body.high-contrast-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.high-contrast-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .dropdown-menu li.disabled {
+    color: #888;
+}
+
+body.high-contrast-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Terminal Theme */
+body.terminal-theme {
+    --note-background: #0a0a0a;
+    --text-color: #00ff41;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #00ff41 2px, #00ff41 3px);
+}
+
+body.terminal-theme {
+    background-color: #000;
+    background-image: 
+        linear-gradient(45deg, #00340d 25%, transparent 25%),
+        linear-gradient(-45deg, #00340d 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #00340d 75%),
+        linear-gradient(-45deg, transparent 75%, #00340d 75%);
+}
+
+body.terminal-theme .note::after {
+    background-color: #00ff41;
+}
+
+body.terminal-theme .icon-image {
+    background-color: var(--text-color); /* Make icon background light */
+    border: 2px solid var(--note-background); /* Make icon border dark */
+}
+
+body.terminal-theme .desktop-icon:active .icon-image,
+body.terminal-theme .desktop-icon.active .icon-image {
+    background-color: var(--note-background); /* Dark background when active */
+    border: 2px solid var(--text-color); /* Light border when active */
+}
+
+body.terminal-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color); /* Dark background when active */
+    color: var(--text-color); /* Light text when active */
+}
+
+body.terminal-theme .note-close-box:hover {
+    background-color: #00ff41;
+}
+body.terminal-theme .icon-label{
+    background-color: black;
+}
+
+
+body.terminal-theme .window,
+body.terminal-theme .window p,
+body.terminal-theme .window label {
+    color: var(--text-color); /* Ensure window text is light */
+}
+
+body.terminal-theme .window button,
+body.terminal-theme #about-dialog button,
+body.terminal-theme #confirm-dialog button,
+body.terminal-theme #settings-dialog .settings-buttons button,
+body.terminal-theme #settings-dialog .settings-header button {
+    color: var(--text-color); /* Ensure button text is light */
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.terminal-theme .window button:hover,
+body.terminal-theme #about-dialog button:hover,
+body.terminal-theme #confirm-dialog button:hover,
+body.terminal-theme #settings-dialog .settings-buttons button:hover,
+body.terminal-theme #settings-dialog .settings-header button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+/* About Dialog */
+#about-dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.3);
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#about-dialog {
+    width: 320px;
+}
+
+#about-dialog .about-header {
+    font-weight: bold;
+    padding: 8px;
+    border-bottom: 2px solid var(--text-color);
+    background-image: var(--title-bar-lines);
+}
+
+#about-dialog .about-header span {
+    background-color: var(--note-background);
+    padding: 0 4px;
+}
+
+#about-dialog .about-content {
+    padding: 20px;
+    text-align: center;
+}
+
+#about-dialog .about-content p {
+    margin: 0 0 10px;
+}
+
+#about-dialog .about-buttons {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+}
+
+#about-dialog button {
+    font-family: var(--font-family);
+    font-size: 16px;
+    border: 2px solid var(--text-color);
+    background: var(--note-background);
+    padding: 4px 20px;
+    cursor: pointer;
+}
+
+#about-dialog button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+/* Shutdown Overlay */
+#shutdown-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 3em;
+    opacity: 0;
+    transition: opacity 1s ease-in;
+    pointer-events: none; /* Allow clicks to pass through when invisible */
+}
+
+#shutdown-overlay.visible {
+    opacity: 1;
+    pointer-events: auto; /* Block clicks when visible */
+}
+
+/* Submenu Styles */
+.dropdown-menu li.has-submenu {
+    position: relative;
+}
+
+.dropdown-menu li.has-submenu::after {
+    content: '▶';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8em;
+}
+
+.dropdown-menu .submenu {
+    position: absolute;
+    top: -5px; /* Adjust to align with parent item */
+    left: 100%;
+    display: none; /* Use display instead of hidden class for simplicity here */
+}
+
+.dropdown-menu li.has-submenu:hover > .submenu {
+    display: block;
+}
+
+/* Windows Theme */
+body.windows-theme {
+    --note-background: #C0C0C0;
+    --text-color: #000000;
+    --title-bar-lines: linear-gradient(to right, #0A246A, #A6CAF0);
+}
+
+body.windows-theme {
+    background-color: #008080; /* Teal background */
+    background-image: none;
+}
+
+body.windows-theme .note::after {
+    background-color: #000000;
+}
+
+body.windows-theme .icon-image {
+    background-color: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.windows-theme .desktop-icon:active .icon-image,
+body.windows-theme .desktop-icon.active .icon-image {
+    background-color: #0A246A;
+    border: 2px solid #A6CAF0;
+}
+
+body.windows-theme .icon-label {
+    background-color: transparent;
+    color: var(--note-background);
+}
+
+body.windows-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.windows-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: rgb(179, 179, 179);
+    color: white;
+    content: "x";
+}
+
+body.windows-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.windows-theme .note-title span{
+    background: transparent;
+    color: white;
+}
+
+body.windows-theme .window,
+body.windows-theme .window p,
+body.windows-theme .window label {
+    color: var(--text-color);
+}
+
+body.windows-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.windows-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.windows-theme .dropdown-menu li.disabled {
+    color: #888;
+}
+
+body.windows-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Sepia Theme */
+body.sepia-theme {
+    --note-background: #fbf0d9;
+    --text-color: #5a4a3b;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #5a4a3b 2px, #5a4a3b 3px);
+}
+
+body.sepia-theme {
+    background-color: #e0d8c7;
+    background-image: 
+        linear-gradient(45deg, #c7b9a6 25%, transparent 25%),
+        linear-gradient(-45deg, #c7b9a6 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #c7b9a6 75%),
+        linear-gradient(-45deg, transparent 75%, #c7b9a6 75%);
+}
+
+body.sepia-theme .note::after {
+    background-color: #5a4a3b;
+}
+
+body.sepia-theme .icon-image {
+    background-color: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.sepia-theme .desktop-icon:active .icon-image,
+body.sepia-theme .desktop-icon.active .icon-image {
+    background-color: var(--text-color);
+    border: 2px solid var(--note-background);
+}
+
+body.sepia-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.sepia-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.sepia-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.sepia-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.sepia-theme .window,
+body.sepia-theme .window p,
+body.sepia-theme .window label {
+    color: var(--text-color);
+}
+
+body.sepia-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.sepia-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.sepia-theme .dropdown-menu li.disabled {
+    color: #a09080;
+}
+
+body.sepia-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Monokai Theme */
+body.monokai-theme {
+    --note-background: #272822;
+    --text-color: #F8F8F2;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #FD971F 2px, #FD971F 3px);
+}
+
+body.monokai-theme {
+    background-color: #272822;
+    background-image: 
+        linear-gradient(45deg, #383830 25%, transparent 25%),
+        linear-gradient(-45deg, #383830 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #383830 75%),
+        linear-gradient(-45deg, transparent 75%, #383830 75%);
+}
+
+body.monokai-theme .note::after {
+    background-color: #FD971F;
+}
+
+body.monokai-theme .icon-image {
+    background-color: var(--text-color);
+    border: 2px solid var(--note-background);
+}
+
+body.monokai-theme .desktop-icon:active .icon-image,
+body.monokai-theme .desktop-icon.active .icon-image {
+    background-color: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.monokai-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.monokai-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.monokai-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.monokai-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.monokai-theme .window,
+body.monokai-theme .window p,
+body.monokai-theme .window label {
+    color: var(--text-color);
+}
+
+body.monokai-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.monokai-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.monokai-theme .dropdown-menu li.disabled {
+    color: #666;
+}
+
+body.monokai-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Light Theme */
+body.light-theme {
+    --note-background: #ffffff;
+    --text-color: #000000;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #000000 2px, #000000 3px);
+}
+
+body.light-theme {
+    background-color: #f0f0f0; /* Slightly off-white background */
+    background-image:
+        linear-gradient(45deg, #cccccc 25%, transparent 25%),
+        linear-gradient(-45deg, #cccccc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cccccc 75%),
+        linear-gradient(-45deg, transparent 75%, #cccccc 75%);
+}
+
+body.light-theme .note::after {
+    background-color: #000000;
+}
+
+body.light-theme .icon-image {
+    background-color: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.light-theme .desktop-icon:active .icon-image,
+body.light-theme .desktop-icon.active .icon-image {
+    background-color: var(--text-color);
+    border: 2px solid var(--note-background);
+}
+
+body.light-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.light-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.light-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.light-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.light-theme .window,
+body.light-theme .window p,
+body.light-theme .window label {
+    color: var(--text-color);
+}
+
+body.light-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.light-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.light-theme .dropdown-menu li.disabled {
+    color: #888;
+}
+
+body.light-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* High Contrast Theme */
+body.high-contrast-theme {
+    --note-background: #ffffff;
+    --text-color: #000000;
+    --title-bar-lines: repeating-linear-gradient(transparent, transparent 2px, #000000 2px, #000000 3px);
+}
+
+body.high-contrast-theme {
+    background-color: #ffffff;
+    background-image: none; /* No checkerboard for high contrast */
+}
+
+body.high-contrast-theme .note::after {
+    background-color: #000000;
+}
+
+body.high-contrast-theme .desktop-icon:active .icon-image,
+body.high-contrast-theme .desktop-icon.active .icon-image {
+    background-color: #000000;
+}
+
+body.high-contrast-theme .icon-label {
+    background-color: var(--note-background);
+    color: var(--text-color);
+}
+
+body.high-contrast-theme .desktop-icon.active .icon-label {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .note-close-box {
+    border: 2px solid var(--text-color);
+    background-color: var(--note-background);
+}
+
+body.high-contrast-theme .note-close-box:hover {
+    background-color: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .window,
+body.high-contrast-theme .window p,
+body.high-contrast-theme .window label {
+    color: var(--text-color);
+}
+
+body.high-contrast-theme .window button {
+    color: var(--text-color);
+    background: var(--note-background);
+    border: 2px solid var(--text-color);
+}
+
+body.high-contrast-theme .window button:hover {
+    background: var(--text-color);
+    color: var(--note-background);
+}
+
+body.high-contrast-theme .dropdown-menu li.disabled {
+    color: #888;
+}
+
+body.high-contrast-theme #selection-rectangle {
+    border: 2px dotted var(--text-color);
+}
+
+/* Aero Theme */
+body.aero-theme {
+    --note-background: rgba(255, 255, 255, 0.7); /* Translucent white */
+    --text-color: #000000;
+    --title-bar-lines: linear-gradient(to right, #4a86e8, #7ea6e8); /* Blue gradient */
+}
+
+body.aero-theme {
+    background-color: #3a6ea5; /* A medium blue */
+    background-image: linear-gradient(135deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.1) 75%, transparent 75%, transparent);
+    background-size: 20px 20px;
+}
+
+body.aero-theme .note {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+}
+
+body.aero-theme .note::after {
+    background-color: transparent; /* No shadow effect for Aero */
+}
+
+body.aero-theme .note-header {
+    background-image: var(--title-bar-lines);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    color: #ffffff; /* White text on blue title bar */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+body.aero-theme .note-title span {
+    background-color: transparent; /* Title text background transparent */
+    color: #ffffff;
+}
+
+body.aero-theme .note-close-box {
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    color: #000000;
+    font-weight: bold;
+    text-align: center;
+    line-height: 13px;
+    border-radius: 3px;
+}
+
+body.aero-theme .note-close-box:hover {
+    background-color: #e81123; /* Windows close button hover color */
+    color: #ffffff;
+    border-color: #e81123;
+}
+
+body.aero-theme .note-resize-handle {
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 0 0 5px 0;
+}
+
+body.aero-theme #desktop-menu-bar {
+    background-color: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+}
+
+body.aero-theme .menu-item.active > span,
+body.aero-theme .menu-item:hover > span {
+    background-color: #4a86e8;
+    color: #ffffff;
+    border-radius: 3px;
+}
+
+body.aero-theme .dropdown-menu {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+}
+
+body.aero-theme .dropdown-menu li {
+    color: #000000;
+}
+
+body.aero-theme .dropdown-menu li:hover {
+    background-color: #4a86e8;
+    color: #ffffff;
+}
+
+body.aero-theme .dropdown-menu li.separator {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+body.aero-theme .icon-image {
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+}
+
+body.aero-theme .desktop-icon:active .icon-image,
+body.aero-theme .desktop-icon.active .icon-image {
+    background-color: #4a86e8;
+    border: 1px solid #4a86e8;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+body.aero-theme .icon-label {
+    background-color: transparent;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+body.aero-theme .desktop-icon:active .icon-label,
+body.aero-theme .desktop-icon.active .icon-label {
+    background-color: #4a86e8;
+    color: #ffffff;
+    text-shadow: none;
+}
+
+body.aero-theme .window {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+body.aero-theme .window button {
+    background: linear-gradient(to bottom, #e0e0e0, #c0c0c0);
+    border: 1px solid #888888;
+    color: #000000;
+    border-radius: 3px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset;
+}
+
+body.aero-theme .window button:hover {
+    background: linear-gradient(to bottom, #c0c0c0, #e0e0e0);
+    border-color: #555555;
+}
+
+body.aero-theme #selection-rectangle {
+    border: 2px dotted #4a86e8;
+}
